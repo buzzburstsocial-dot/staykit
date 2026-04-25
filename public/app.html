@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayKit — Guest Message Response Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:      #0d9488;
+      --accent-dark: #0f766e;
+      --accent-soft: #f0fdfa;
+      --green:       #10b981;
+      --green-soft:  #ecfdf5;
+      --red:         #ef4444;
+      --red-soft:    #fef2f2;
+      --text:        #111827;
+      --muted:       #6b7280;
+      --border:      #e5e7eb;
+      --surface:     #ffffff;
+      --bg:          #f9fafb;
+      --radius:      12px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-icon svg { color: #fff; }
+    .header-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 3rem 1.5rem 2rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── Main layout ── */
+    main {
+      flex: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-icon.teal  { background: var(--accent-soft); color: var(--accent); }
+    .card-icon.green { background: var(--green-soft);  color: var(--green);  }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card-body { padding: 1.5rem; }
+
+    /* ── Form elements ── */
+    .field { margin-bottom: 1.25rem; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      line-height: 1.5;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13,148,136,0.12);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 160px;
+    }
+
+    /* ── Situation pills ── */
+    .situation-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .situation-pill {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      background: var(--surface);
+      user-select: none;
+    }
+    .situation-pill:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .situation-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .situation-pill.active .situation-name { color: var(--accent); }
+    .situation-emoji { font-size: 1.25rem; display: block; margin-bottom: 3px; }
+    .situation-name  { font-size: 0.75rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
+
+    /* ── Char counter ── */
+    .field-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .char-count { font-size: 0.75rem; color: var(--muted); }
+    .char-count.warn  { color: #f59e0b; }
+    .char-count.error { color: var(--red); }
+
+    /* ── Generate button ── */
+    .btn-generate {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 1.5rem;
+      font-family: inherit;
+    }
+    .btn-generate:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn-generate:active:not(:disabled) { transform: scale(0.98); }
+    .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Usage bar ── */
+    .usage-bar {
+      margin-top: 0.75rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+    .usage-bar.warn  { color: #f59e0b; }
+    .usage-bar.empty { color: var(--red); font-weight: 600; }
+
+    /* ── Output area ── */
+    .output-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      padding: 2rem;
+      color: var(--muted);
+      text-align: center;
+      gap: 12px;
+    }
+    .output-placeholder svg { opacity: 0.3; }
+    .output-placeholder p { font-size: 0.9rem; line-height: 1.5; }
+
+    .output-text {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .output-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: #fafafa;
+    }
+    .word-count { font-size: 0.78rem; color: var(--muted); }
+
+    .btn-copy {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-copy.copied { border-color: var(--green); color: var(--green); background: var(--green-soft); }
+
+    /* ── Error state ── */
+    .error-banner {
+      margin: 1rem 1.5rem 0;
+      padding: 12px 14px;
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--red);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .error-banner svg { flex-shrink: 0; margin-top: 1px; }
+
+    /* ── Tips ── */
+    .tips {
+      margin-top: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--accent-soft);
+      border-radius: 8px;
+      border: 1px solid #99f6e4;
+    }
+    .tips-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .tips ul { padding-left: 1.1rem; }
+    .tips li {
+      font-size: 0.8rem;
+      color: #0f766e;
+      line-height: 1.6;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 680px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    StayKit
+  </div>
+  <div class="header-badge">Powered by Claude</div>
+</header>
+
+<div class="hero">
+  <h1>Handle difficult guests<br>with <span>calm and confidence.</span></h1>
+  <p>Paste the guest message, choose the situation, and get a professional response in seconds.</p>
+</div>
+
+<main>
+
+  <!-- Input card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-icon teal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </div>
+        <span class="card-title">Message Details</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="field">
+        <label>Property Name <span style="font-weight:400;opacity:0.7">(optional)</span></label>
+        <input type="text" id="property-name" placeholder="e.g. Cosy Downtown Loft" maxlength="80" />
+      </div>
+
+      <div class="field">
+        <label>Situation Type</label>
+        <div class="situation-grid">
+          <div class="situation-pill active" data-situation="refund" onclick="selectSituation(this)">
+            <span class="situation-emoji">💸</span>
+            <span class="situation-name">Refund Request</span>
+          </div>
+          <div class="situation-pill" data-situation="complaint" onclick="selectSituation(this)">
+            <span class="situation-emoji">😤</span>
+            <span class="situation-name">Complaint</span>
+          </div>
+          <div class="situation-pill" data-situation="late_checkout" onclick="selectSituation(this)">
+            <span class="situation-emoji">🕐</span>
+            <span class="situation-name">Late Checkout</span>
+          </div>
+          <div class="situation-pill" data-situation="rule_violation" onclick="selectSituation(this)">
+            <span class="situation-emoji">⚠️</span>
+            <span class="situation-name">Rule Violation</span>
+          </div>
+          <div class="situation-pill" data-situation="damage" onclick="selectSituation(this)">
+            <span class="situation-emoji">🔧</span>
+            <span class="situation-name">Damage / Accident</span>
+          </div>
+          <div class="situation-pill" data-situation="review_threat" onclick="selectSituation(this)">
+            <span class="situation-emoji">⭐</span>
+            <span class="situation-name">Review Threat</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Guest Message</label>
+        <textarea
+          id="message"
+          placeholder="Paste the guest's message here…&#10;&#10;e.g. &quot;We're very disappointed. The place was dirty and we want a full refund immediately or we're leaving a 1-star review.&quot;"
+          maxlength="2000"
+          oninput="updateCharCount(this, 'msg-count', 2000)"
+        ></textarea>
+        <div class="field-footer">
+          <span class="char-count" id="msg-count">0 / 2000</span>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generate-btn" onclick="generate()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        Generate Response
+      </button>
+
+      <div class="usage-bar" id="usage-bar"></div>
+
+      <div class="tips">
+        <div class="tips-title">💡 Tips for best results</div>
+        <ul>
+          <li>Paste the full guest message — context helps the AI respond accurately</li>
+          <li>Include the guest's name if it appears in their message</li>
+          <li>For multi-issue messages, pick the most urgent situation type</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Output card -->
+  <div class="card" id="output-card">
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="card-icon green">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <span class="card-title">Generated Response</span>
+      </div>
+    </div>
+
+    <div class="error-banner" id="error-banner" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="error-text"></span>
+    </div>
+
+    <div class="card-body" id="output-body">
+      <div class="output-placeholder" id="placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <p>Your AI-crafted response will appear here.<br>Paste a guest message and click <strong>Generate</strong>.</p>
+      </div>
+      <p class="output-text" id="output-text" style="display:none"></p>
+    </div>
+
+    <div class="output-actions" id="output-actions" style="display:none">
+      <span class="word-count" id="word-count"></span>
+      <button class="btn-copy" id="copy-btn" onclick="copyResponse()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span>Copy Response</span>
+      </button>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  let currentSituation = 'refund';
+  let isGenerating = false;
+
+  /* ── Situation selection ── */
+  function selectSituation(el) {
+    document.querySelectorAll('.situation-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    currentSituation = el.dataset.situation;
+  }
+
+  /* ── Char counter ── */
+  function updateCharCount(el, countId, max) {
+    const len = el.value.length;
+    const counter = document.getElementById(countId);
+    counter.textContent = `${len} / ${max}`;
+    counter.className = 'char-count' + (len > max * 0.9 ? ' warn' : '') + (len >= max ? ' error' : '');
+  }
+
+  /* ── Usage ── */
+  async function loadUsage() {
+    try {
+      const resp = await fetch('/api/usage');
+      if (!resp.ok) return;
+      const { remaining, limit } = await resp.json();
+      updateUsageBar(remaining, limit);
+    } catch {}
+  }
+
+  function updateUsageBar(remaining, limit) {
+    const bar = document.getElementById('usage-bar');
+    const btn = document.getElementById('generate-btn');
+    if (remaining === null) { bar.textContent = ''; return; }
+    bar.textContent = `${remaining} / ${limit} responses left today`;
+    bar.className = 'usage-bar' + (remaining === 0 ? ' empty' : remaining <= 5 ? ' warn' : '');
+    if (remaining === 0) {
+      btn.disabled = true;
+      btn.title = 'Daily limit reached. Resets in 24 hours.';
+    }
+  }
+
+  loadUsage();
+
+  /* ── Generate ── */
+  async function generate() {
+    const message = document.getElementById('message').value.trim();
+    if (!message) {
+      document.getElementById('message').focus();
+      shakeEl(document.getElementById('message'));
+      return;
+    }
+    if (isGenerating) return;
+
+    const propertyName = document.getElementById('property-name').value.trim();
+
+    setGenerating(true);
+    resetOutput();
+
+    try {
+      const resp = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, situation: currentSituation, propertyName }),
+      });
+
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        showError(data.error || `Server error (${resp.status})`);
+        return;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let fullText = '';
+      let started = false;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+
+          let parsed;
+          try { parsed = JSON.parse(line.slice(6).trim()); } catch { continue; }
+
+          if (parsed.done) {
+            updateUsageBar(parsed.remaining, parsed.limit);
+            break;
+          }
+          if (parsed.error) {
+            showError(parsed.error);
+            return;
+          }
+          if (parsed.text) {
+            if (!started) { showOutputArea(); started = true; }
+            fullText += parsed.text;
+            document.getElementById('output-text').textContent = fullText;
+            updateWordCount(fullText);
+          }
+        }
+      }
+    } catch (err) {
+      showError(err.message || 'Could not connect to server. Is it running?');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  /* ── Helpers ── */
+  function setGenerating(val) {
+    isGenerating = val;
+    const btn = document.getElementById('generate-btn');
+    btn.disabled = val;
+    btn.innerHTML = val
+      ? '<div class="spinner"></div> Generating…'
+      : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Generate Response`;
+  }
+
+  function resetOutput() {
+    document.getElementById('error-banner').style.display = 'none';
+    document.getElementById('placeholder').style.display = 'flex';
+    document.getElementById('output-text').style.display = 'none';
+    document.getElementById('output-text').textContent = '';
+    document.getElementById('output-actions').style.display = 'none';
+    resetCopyBtn();
+  }
+
+  function showOutputArea() {
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('output-text').style.display = 'block';
+    document.getElementById('output-actions').style.display = 'flex';
+  }
+
+  function showError(msg) {
+    document.getElementById('error-text').textContent = msg;
+    document.getElementById('error-banner').style.display = 'flex';
+    document.getElementById('placeholder').style.display = 'none';
+  }
+
+  function updateWordCount(text) {
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById('word-count').textContent = `${words} word${words !== 1 ? 's' : ''}`;
+  }
+
+  function shakeEl(el) {
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = 'shake 0.35s ease';
+    el.addEventListener('animationend', () => el.style.animation = '', { once: true });
+  }
+
+  function copyResponse() {
+    const text = document.getElementById('output-text').textContent;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.classList.add('copied');
+      btn.querySelector('span').textContent = 'Copied!';
+      btn.querySelector('svg').outerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      setTimeout(resetCopyBtn, 2500);
+    });
+  }
+
+  function resetCopyBtn() {
+    const btn = document.getElementById('copy-btn');
+    btn.classList.remove('copied');
+    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy Response</span>`;
+  }
+
+  document.getElementById('message').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') generate();
+  });
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}`;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayKit — AI Guest Message Responses for Airbnb Hosts</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --accent:      #0d9488;
+      --accent-dark: #0f766e;
+      --accent-soft: #f0fdfa;
+      --green:       #10b981;
+      --green-soft:  #ecfdf5;
+      --text:        #111827;
+      --muted:       #6b7280;
+      --border:      #e5e7eb;
+      --surface:     #ffffff;
+      --bg:          #f9fafb;
+      --radius:      12px;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-icon svg { color: #fff; }
+
+    .hero {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3.5rem;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      margin-bottom: 1.75rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-sub {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(13,148,136,0.3);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); box-shadow: 0 6px 20px rgba(13,148,136,0.4); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .features {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+    .feature-icon {
+      width: 42px; height: 42px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+      flex-shrink: 0;
+    }
+    .feature-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .feature-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .situations {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+    .situations h2 {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+    }
+    .situations-sub {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+    .situation-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    .situation-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .situation-pill span:first-child { font-size: 1.3rem; }
+
+    .pricing {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+    }
+    .pricing-card {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(13,148,136,0.12);
+    }
+    .pricing-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .pricing-amount {
+      font-size: 3.75rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--text);
+      line-height: 1;
+    }
+    .pricing-amount sup { font-size: 1.5rem; vertical-align: super; font-weight: 700; }
+    .pricing-period { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 2rem; }
+    .pricing-features { list-style: none; margin-bottom: 2rem; text-align: left; }
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pricing-features li:last-child { border-bottom: none; }
+    .check {
+      width: 20px; height: 20px;
+      background: var(--green-soft);
+      color: var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.65rem;
+      font-weight: 800;
+    }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface);
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 680px) {
+      .features-grid, .situation-pills { grid-template-columns: 1fr 1fr; }
+      .hero { padding-top: 3rem; }
+    }
+    @media (max-width: 440px) {
+      .features-grid, .situation-pills { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    StayKit
+  </div>
+  <span style="font-size:0.8rem;color:var(--muted)">Powered by Claude AI</span>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+    </svg>
+    AI-Powered for Airbnb Hosts
+  </div>
+  <h1>Handle difficult guests<br>with <span>calm and confidence.</span></h1>
+  <p>Paste a tricky guest message, pick the situation, and get a professional response in seconds — without the stress of knowing what to say.</p>
+  <button class="btn-primary" id="btn-hero" onclick="subscribe('btn-hero')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+    </svg>
+    Start Free Trial — $9/month
+  </button>
+  <p class="hero-sub">7-day free trial &nbsp;·&nbsp; Then $9/month &nbsp;·&nbsp; Cancel anytime</p>
+</section>
+
+<section class="features">
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div class="feature-title">Stay Protected</div>
+      <div class="feature-desc">Responses that protect your interests, your listing's reputation, and your Airbnb account — without saying the wrong thing under pressure.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>
+      </div>
+      <div class="feature-title">De-escalate Instantly</div>
+      <div class="feature-desc">Claude is trained to respond calmly and professionally no matter how angry the message. Turn heated conversations into resolved ones.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="feature-title">6 Situation Types</div>
+      <div class="feature-desc">From refund requests to review threats and rule violations — StayKit knows exactly how to handle each type of difficult guest scenario.</div>
+    </div>
+  </div>
+</section>
+
+<section class="situations">
+  <h2>Every difficult situation, covered.</h2>
+  <p class="situations-sub">Select the type of guest message and StayKit generates the right response for it.</p>
+  <div class="situation-pills">
+    <div class="situation-pill"><span>💸</span> Refund Request</div>
+    <div class="situation-pill"><span>😤</span> Guest Complaint</div>
+    <div class="situation-pill"><span>🕐</span> Late Checkout</div>
+    <div class="situation-pill"><span>⚠️</span> Rule Violation</div>
+    <div class="situation-pill"><span>🔧</span> Damage / Accident</div>
+    <div class="situation-pill"><span>⭐</span> Review Threat</div>
+  </div>
+</section>
+
+<section class="pricing">
+  <div class="pricing-card">
+    <div class="pricing-label">Simple Pricing</div>
+    <div class="pricing-amount"><sup>$</sup>9</div>
+    <div class="pricing-period">per month &mdash; 7-day free trial</div>
+    <ul class="pricing-features">
+      <li><span class="check">✓</span> 30 AI responses per day</li>
+      <li><span class="check">✓</span> All 6 situation types</li>
+      <li><span class="check">✓</span> Real-time streaming output</li>
+      <li><span class="check">✓</span> One-click copy to clipboard</li>
+      <li><span class="check">✓</span> Cancel anytime</li>
+    </ul>
+    <button class="btn-primary" style="width:100%" id="btn-pricing" onclick="subscribe('btn-pricing')">
+      Start Free Trial
+    </button>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 StayKit &nbsp;·&nbsp; Powered by Claude AI
+</footer>
+
+<script>
+  async function subscribe(btnId) {
+    const btn = document.getElementById(btnId);
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Redirecting to checkout…';
+
+    try {
+      const resp = await fetch('/api/create-checkout-session', { method: 'POST' });
+      const data = await resp.json();
+      if (data.error) throw new Error(data.error);
+      window.location.href = data.url;
+    } catch (err) {
+      btn.disabled = false;
+      btn.innerHTML = originalHTML;
+      alert('Could not start checkout. Please try again.');
+    }
+  }
+</script>
+
+</body>
+</html>
